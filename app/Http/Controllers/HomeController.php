@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Producto;
 
 class HomeController extends Controller
 {
@@ -111,114 +112,163 @@ class HomeController extends Controller
             ]
         ];
 
-        return view('home', compact('data', 'columns'));
-    }
-
-    public function tablesArray()
-    {
-        // Datos de ejemplo para la tabla
-        $data = [
-            [
-                'id' => 1,
-                'name' => 'Juan Pérez',
-                'email' => 'juan@email.com',
-                'age' => 25,
-                'city' => 'Madrid',
-                'status' => 'Activo'
-            ],
-            [
-                'id' => 2,
-                'name' => 'María García',
-                'email' => 'maria@email.com',
-                'age' => 30,
-                'city' => 'Barcelona',
-                'status' => 'Activo'
-            ],
-            [
-                'id' => 3,
-                'name' => 'Carlos López',
-                'email' => 'carlos@email.com',
-                'age' => 28,
-                'city' => 'Valencia',
-                'status' => 'Inactivo'
-            ],
-            [
-                'id' => 4,
-                'name' => 'Ana Martínez',
-                'email' => 'ana@email.com',
-                'age' => 35,
-                'city' => 'Sevilla',
-                'status' => 'Activo'
-            ],
-            [
-                'id' => 5,
-                'name' => 'Pedro Rodríguez',
-                'email' => 'pedro@email.com',
-                'age' => 22,
-                'city' => 'Bilbao',
-                'status' => 'Activo'
-            ],
-            [
-                'id' => 6,
-                'name' => 'Laura Sánchez',
-                'email' => 'laura@email.com',
-                'age' => 29,
-                'city' => 'Málaga',
-                'status' => 'Inactivo'
-            ],
-            [
-                'id' => 7,
-                'name' => 'Miguel Torres',
-                'email' => 'miguel@email.com',
-                'age' => 31,
-                'city' => 'Zaragoza',
-                'status' => 'Activo'
-            ],
-            [
-                'id' => 8,
-                'name' => 'Carmen Ruiz',
-                'email' => 'carmen@email.com',
-                'age' => 27,
-                'city' => 'Murcia',
-                'status' => 'Activo'
-            ]
-        ];
-
-        // Configuración de columnas
-        $columns = [
+        // Datos de productos para Page 2 (Eloquent)
+        $productos = Producto::orderBy('created_at', 'desc')->get();
+        
+        // Configuración de columnas para productos
+        $productosColumns = [
             [
                 'key' => 'id',
                 'label' => 'ID',
-                'headerClass' => 'w-20'
+                'sortable' => true,
+                'width' => 'w-16'
+            ],
+            [
+                'key' => 'nombre',
+                'label' => 'Producto',
+                'sortable' => true,
+                'searchable' => true,
+                'cellClass' => 'font-semibold text-gray-900'
+            ],
+            [
+                'key' => 'categoria',
+                'label' => 'Categoría',
+                'sortable' => true,
+                'searchable' => true,
+                'cellClass' => 'text-blue-600'
+            ],
+            [
+                'key' => 'marca',
+                'label' => 'Marca',
+                'sortable' => true,
+                'searchable' => true,
+                'cellClass' => 'text-gray-600'
+            ],
+            [
+                'key' => 'precio',
+                'label' => 'Precio',
+                'sortable' => true,
+                'cellClass' => 'font-bold text-green-600',
+                'format' => 'currency'
+            ],
+            [
+                'key' => 'stock',
+                'label' => 'Stock',
+                'sortable' => true,
+                'cellClass' => 'text-center',
+                'format' => 'stock'
+            ],
+            [
+                'key' => 'estado',
+                'label' => 'Estado',
+                'sortable' => true,
+                'cellClass' => 'text-center',
+                'format' => 'status'
+            ],
+            [
+                'key' => 'created_at',
+                'label' => 'Creado',
+                'sortable' => true,
+                'format' => 'date'
+            ]
+        ];
+
+        // Datos de la API de Rick and Morty para Page 3
+        $rickMortyData = $this->getRickMortyData();
+        $rickMortyColumns = [
+            [
+                'key' => 'id',
+                'label' => 'ID',
+                'sortable' => true,
+                'width' => 'w-16'
             ],
             [
                 'key' => 'name',
                 'label' => 'Nombre',
-                'headerClass' => 'w-1/4'
-            ],
-            [
-                'key' => 'email',
-                'label' => 'Email',
-                'headerClass' => 'w-1/4'
-            ],
-            [
-                'key' => 'age',
-                'label' => 'Edad',
-                'headerClass' => 'w-20'
-            ],
-            [
-                'key' => 'city',
-                'label' => 'Ciudad',
-                'headerClass' => 'w-1/4'
+                'sortable' => true,
+                'searchable' => true,
+                'cellClass' => 'font-semibold text-gray-900'
             ],
             [
                 'key' => 'status',
                 'label' => 'Estado',
-                'headerClass' => 'w-24',
-                'cellClass' => 'text-center'
+                'sortable' => true,
+                'cellClass' => 'text-center',
+                'format' => 'rickMortyStatus'
+            ],
+            [
+                'key' => 'species',
+                'label' => 'Especie',
+                'sortable' => true,
+                'searchable' => true,
+                'cellClass' => 'text-blue-600'
+            ],
+            [
+                'key' => 'gender',
+                'label' => 'Género',
+                'sortable' => true,
+                'cellClass' => 'text-purple-600'
+            ],
+            [
+                'key' => 'origin.name',
+                'label' => 'Origen',
+                'sortable' => true,
+                'searchable' => true,
+                'cellClass' => 'text-gray-600'
+            ],
+            [
+                'key' => 'location.name',
+                'label' => 'Ubicación',
+                'sortable' => true,
+                'searchable' => true,
+                'cellClass' => 'text-gray-600'
+            ],
+            [
+                'key' => 'image',
+                'label' => 'Imagen',
+                'format' => 'image'
             ]
         ];
 
-        return view('partials.page1', compact('data', 'columns'));
+        return view('home', compact('data', 'columns', 'productos', 'productosColumns', 'rickMortyData', 'rickMortyColumns'));
+    }
+
+    /**
+     * Obtener datos de la API de Rick and Morty
+     */
+    private function getRickMortyData()
+    {
+        try {
+            $client = new \GuzzleHttp\Client();
+            $response = $client->get('https://rickandmortyapi.com/api/character?page=1');
+            $data = json_decode($response->getBody(), true);
+            
+            // Tomar solo los primeros 20 personajes para el ejemplo
+            return array_slice($data['results'], 0, 20);
+        } catch (\Exception $e) {
+            // En caso de error, devolver datos de ejemplo
+            return [
+                [
+                    'id' => 1,
+                    'name' => 'Rick Sanchez',
+                    'status' => 'Alive',
+                    'species' => 'Human',
+                    'gender' => 'Male',
+                    'origin' => ['name' => 'Earth (C-137)'],
+                    'location' => ['name' => 'Citadel of Ricks'],
+                    'image' => 'https://rickandmortyapi.com/api/character/avatar/1.jpeg'
+                ],
+                [
+                    'id' => 2,
+                    'name' => 'Morty Smith',
+                    'status' => 'Alive',
+                    'species' => 'Human',
+                    'gender' => 'Male',
+                    'origin' => ['name' => 'Earth (C-137)'],
+                    'location' => ['name' => 'Citadel of Ricks'],
+                    'image' => 'https://rickandmortyapi.com/api/character/avatar/2.jpeg'
+                ]
+            ];
+        }
     }
 }
