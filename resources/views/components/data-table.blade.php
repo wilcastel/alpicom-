@@ -12,7 +12,14 @@
     'emptyMessage' => 'No se encontraron registros',
     'tableClass' => '',
     'headerClass' => 'bg-gradient-to-r from-indigo-500 to-indigo-600 text-white',
+    'headerBg' => null,
+    'headerText' => null,
     'rowClass' => 'hover:bg-indigo-50 transition w-full',
+    'paginationBg' => null,
+    'paginationHover' => null,
+    'paginationText' => null,
+    'paginationIcons' => null,
+    'rowHover' => null,
     'showTotal' => true,
     'theme' => null
 ])
@@ -75,6 +82,20 @@
     $finalTableClass = $themeStyles['tableClass'] ?? '';
     $finalBodyClass = $themeStyles['bodyClass'] ?? 'divide-y divide-gray-100';
     $finalTextClass = $themeStyles['textClass'] ?? 'text-gray-600';
+    
+    // Aplicar personalizaciones específicas si están definidas
+    if ($headerBg) {
+        $finalHeaderClass = $headerBg . ($headerText ? ' ' . $headerText : ' text-white');
+    }
+    if ($paginationBg) {
+        $finalPaginationClass = $paginationBg . ($paginationHover ? ' ' . $paginationHover : '') . ($paginationText ? ' ' . $paginationText : ' text-white');
+    }
+    if ($paginationIcons) {
+        $finalPaginationIcons = is_string($paginationIcons) ? json_decode($paginationIcons, true) : $paginationIcons;
+    }
+    if ($rowHover) {
+        $finalRowClass = $rowHover . ' transition w-full';
+    }
 @endphp
 
 <div 
@@ -154,8 +175,8 @@
                     <tr class="{{ $finalRowClass }}">
                         <template x-for="column in columns" :key="column.key">
                             <td 
-                                class="px-4 py-3"
-                                :class="column.cellClass || '{{ $finalTextClass }}'"
+                                class="px-4 py-3 {{ $finalTextClass }}"
+                                :class="column.cellClass || ''"
                             >
                                 <!-- Renderizado personalizado de celdas -->
                                 <template x-if="column.render">

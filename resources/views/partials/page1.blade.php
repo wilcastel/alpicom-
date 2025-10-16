@@ -220,6 +220,20 @@
         empty-message="No se encontraron usuarios" 
             :default-per-page="5" />
     </div>
-
+    <!-- Ejemplo 6: Personalizando el header -->
+    <div class="mb-8">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">6. gradiente de colores en el header</h3>
+    <x-data-table 
+    :data="$data" 
+    :columns="$columns"
+    header-bg="bg-gradient-to-r from-slate-500 to-yellow-600"
+    header-text="text-white"
+    pagination-bg="bg-slate-500"
+    pagination-hover="hover:bg-slate-600"
+    pagination-icons='["👈", "👉"]'
+    row-hover="hover:bg-slate-50"
+    search-placeholder="🔍 Buscar..."
+    :default-per-page="5" />
+</div>
    
 </div>
