@@ -1,9 +1,12 @@
 // Función global para obtener clases CSS según el estado
 window.getStatusClass = function(status) {
     const statusClasses = {
+        'Activo': 'bg-green-100 text-green-800',
+        'Inactivo': 'bg-red-100 text-red-800',
+        'Pendiente': 'bg-yellow-100 text-yellow-800',
         'Completada': 'bg-green-100 text-green-800',
-        'En Progreso': 'bg-yellow-100 text-yellow-800',
-        'Pendiente': 'bg-red-100 text-red-800'
+        'En Progreso': 'bg-blue-100 text-blue-800',
+        'Cancelada': 'bg-gray-100 text-gray-800'
     };
     return statusClasses[status] || 'bg-gray-100 text-gray-800';
 };

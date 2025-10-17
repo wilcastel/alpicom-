@@ -232,8 +232,10 @@
     pagination-hover="hover:bg-slate-600"
     pagination-icons='["👈", "👉"]'
     row-hover="hover:bg-slate-50"
-    search-placeholder="🔍 Buscar..."
+    search-placeholder="🔍 Buscar usuarios..." 
+    empty-message="No se encontraron usuarios" 
     :default-per-page="5" />
 </div>
+
    
 </div>

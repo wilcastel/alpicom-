@@ -230,7 +230,130 @@ class HomeController extends Controller
             ]
         ];
 
-        return view('home', compact('data', 'columns', 'productos', 'productosColumns', 'rickMortyData', 'rickMortyColumns'));
+        // Datos con renderizadores para demostración
+        $dataWithRenderers = [
+            [
+                'id' => 1,
+                'name' => 'Juan Pérez',
+                'email' => 'juan@email.com',
+                'age' => 25,
+                'city' => 'Madrid',
+                'status' => 'Activo',
+                'price' => 29.99,
+                'priority' => 'Alta',
+                'created_at' => '2025-10-16T10:30:00.000000Z'
+            ],
+            [
+                'id' => 2,
+                'name' => 'María García',
+                'email' => 'maria@email.com',
+                'age' => 30,
+                'city' => 'Barcelona',
+                'status' => 'Inactivo',
+                'price' => 49.99,
+                'priority' => 'Media',
+                'created_at' => '2025-10-15T14:20:00.000000Z'
+            ],
+            [
+                'id' => 3,
+                'name' => 'Carlos López',
+                'email' => 'carlos@email.com',
+                'age' => 28,
+                'city' => 'Valencia',
+                'status' => 'Pendiente',
+                'price' => 19.99,
+                'priority' => 'Baja',
+                'created_at' => '2025-10-14T09:15:00.000000Z'
+            ],
+            [
+                'id' => 4,
+                'name' => 'Ana Martínez',
+                'email' => 'ana@email.com',
+                'age' => 35,
+                'city' => 'Sevilla',
+                'status' => 'Activo',
+                'price' => 79.99,
+                'priority' => 'Alta',
+                'created_at' => '2025-10-13T16:45:00.000000Z'
+            ],
+            [
+                'id' => 5,
+                'name' => 'Pedro Rodríguez',
+                'email' => 'pedro@email.com',
+                'age' => 22,
+                'city' => 'Bilbao',
+                'status' => 'Completada',
+                'price' => 15.50,
+                'priority' => 'Media',
+                'created_at' => '2025-10-12T11:30:00.000000Z'
+            ]
+        ];
+
+        // Columnas con renderizadores
+        $columnsWithRenderers = [
+            [
+                'key' => 'id',
+                'label' => 'ID',
+                'headerClass' => 'w-16'
+            ],
+            [
+                'key' => 'name',
+                'label' => 'Nombre',
+                'headerClass' => 'w-1/4'
+            ],
+            [
+                'key' => 'email',
+                'label' => 'Email',
+                'headerClass' => 'w-1/4'
+            ],
+            [
+                'key' => 'age',
+                'label' => 'Edad',
+                'headerClass' => 'w-20'
+            ],
+            [
+                'key' => 'city',
+                'label' => 'Ciudad',
+                'headerClass' => 'w-1/4'
+            ],
+            [
+                'key' => 'status',
+                'label' => 'Estado',
+                'headerClass' => 'w-24',
+                'cellClass' => 'text-center',
+                'render' => 'statusBadge'
+            ],
+            [
+                'key' => 'price',
+                'label' => 'Precio',
+                'headerClass' => 'w-24',
+                'cellClass' => 'text-right',
+                'render' => 'currency'
+            ],
+            [
+                'key' => 'priority',
+                'label' => 'Prioridad',
+                'headerClass' => 'w-24',
+                'cellClass' => 'text-center',
+                'render' => 'priorityBadge'
+            ],
+            [
+                'key' => 'created_at',
+                'label' => 'Creado',
+                'headerClass' => 'w-32',
+                'cellClass' => 'text-center',
+                'render' => 'date'
+            ],
+            [
+                'key' => 'actions',
+                'label' => 'Acciones',
+                'headerClass' => 'w-32',
+                'cellClass' => 'text-center',
+                'render' => 'actions'
+            ]
+        ];
+
+        return view('home', compact('data', 'columns', 'productos', 'productosColumns', 'rickMortyData', 'rickMortyColumns', 'dataWithRenderers', 'columnsWithRenderers'));
     }
 
     /**
