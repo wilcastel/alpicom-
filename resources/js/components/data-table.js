@@ -6,7 +6,11 @@ window.getStatusClass = function(status) {
         'Pendiente': 'bg-yellow-100 text-yellow-800',
         'Completada': 'bg-green-100 text-green-800',
         'En Progreso': 'bg-blue-100 text-blue-800',
-        'Cancelada': 'bg-gray-100 text-gray-800'
+        'Cancelada': 'bg-gray-100 text-gray-800',
+        // Estados de Rick and Morty
+        'Alive': 'bg-green-100 text-green-800',
+        'Dead': 'bg-red-100 text-red-800',
+        'unknown': 'bg-gray-100 text-gray-800'
     };
     return statusClasses[status] || 'bg-gray-100 text-gray-800';
 };
@@ -16,28 +20,30 @@ window.getStatusClass = function(status) {
 window.DataTableRenderers = {
     // Badge de estado con colores
     statusBadge(row, column) {
+        console.log('statusBadge called with:', { row, column, key: column?.key });
         const getStatusClass = window.getStatusClass;
-        const status = row?.status || '';
+        const status = row[column.key] || '';
+        console.log('statusBadge result:', status);
         return `<span class="inline-block px-2 py-1 rounded text-xs font-semibold ${getStatusClass(status)}">${status}</span>`;
     },
 
     // Formato de precio con símbolo configurable (por defecto: $)
     price(row, column) {
-        const price = parseFloat(row?.price || 0);
+        const price = parseFloat(row[column.key] || 0);
         const symbol = (column?.symbol || column?.options?.symbol || '$');
         return `<span class="text-green-600 font-semibold">${symbol}${price.toFixed(2)}</span>`;
     },
 
     // Formato de moneda (dólares)
     currency(row, column) {
-        const amount = parseFloat(row?.amount || row?.price || 0);
+        const amount = parseFloat(row[column.key] || 0);
         const symbol = (column?.symbol || column?.options?.symbol || '$');
         return `<span class="text-green-600 font-semibold">${symbol}${amount.toFixed(2)}</span>`;
     },
 
     // Formato de fecha
     date(row, column) {
-        const date = row?.date || row?.created_at || row?.updated_at || '';
+        const date = row[column.key] || '';
         if (!date) return '';
         const dateObj = new Date(date);
         return dateObj.toLocaleDateString('es-ES');
@@ -53,7 +59,7 @@ window.DataTableRenderers = {
 
     // Badge de prioridad
     priorityBadge(row, column) {
-        const priority = row?.priority || '';
+        const priority = row[column.key] || '';
         const priorityClasses = {
             'Alta': 'bg-red-100 text-red-800',
             'Media': 'bg-yellow-100 text-yellow-800',
@@ -103,6 +109,26 @@ window.DataTableRenderers = {
                 </button>
             </div>
         `;
+    },
+
+    // Renderizador para origen (Rick and Morty)
+    originName(row, column) {
+        console.log('originName called with:', { row, column, key: column?.key });
+        const value = row[column.key];
+        console.log('originName value:', value);
+        if (typeof value === 'object' && value.name) {
+            return value.name;
+        }
+        return value || 'Desconocido';
+    },
+
+    // Renderizador para ubicación (Rick and Morty)
+    locationName(row, column) {
+        const value = row[column.key];
+        if (typeof value === 'object' && value.name) {
+            return value.name;
+        }
+        return value || 'Desconocido';
     }
 };
 
@@ -215,6 +241,9 @@ document.addEventListener('alpine:init', () => {
                 } else {
                     this.rows = [];
                 }
+
+                // Emitir evento cuando se carguen los datos
+                this.$dispatch('data-table-loaded', { data: this.rows });
             } catch (error) {
                 console.error('Error al cargar datos:', error);
                 this.rows = [];
@@ -228,6 +257,19 @@ document.addEventListener('alpine:init', () => {
             return path.split('.').reduce((current, key) => {
                 return current && current[key] !== undefined ? current[key] : '';
             }, obj);
+        },
+
+        // Obtener valor anidado (ej: user.profile.name)
+        getNestedValue(obj, path) {
+            return path.split('.').reduce((current, key) => {
+                return current && current[key] !== undefined ? current[key] : '';
+            }, obj);
+        },
+
+        // Renderizar contenido de celda (método del componente)
+        renderCellContent(column, row) {
+            console.log('renderCellContent called with:', { column, row });
+            return window.renderDataTableCell(column, row);
         },
 
         // Datos filtrados
@@ -381,4 +423,126 @@ document.addEventListener('alpine:init', () => {
             }
         }
     }));
+});
+
+// Renderizadores personalizados para Rick and Morty API
+document.addEventListener('alpine:init', () => {
+    // Renderizador para extraer el nombre del origen
+    window.renderOriginName = function(value) {
+        if (typeof value === 'object' && value.name) {
+            return value.name;
+        }
+        return value || 'Desconocido';
+    };
+
+    // Renderizador para extraer el nombre de la ubicación
+    window.renderLocationName = function(value) {
+        if (typeof value === 'object' && value.name) {
+            return value.name;
+        }
+        return value || 'Desconocido';
+    };
+
+    // Renderizador mejorado para estados de Rick and Morty
+    window.getRickMortyStatusClass = function(status) {
+        const statusClasses = {
+            'Alive': 'bg-green-100 text-green-800',
+            'Dead': 'bg-red-100 text-red-800',
+            'unknown': 'bg-gray-100 text-gray-800'
+        };
+        return statusClasses[status] || 'bg-gray-100 text-gray-800';
+    };
+
+    // Función global para renderizar celdas del data table
+    window.renderDataTableCell = function(column, row) {
+        console.log('renderDataTableCell called with:', { column, row, columnKey: column?.key });
+        
+        // Si row es undefined, retornar mensaje de error
+        if (!row) {
+            console.error('Row is undefined for column:', column?.key);
+            return '<span class="text-red-500">Error: No data</span>';
+        }
+        
+        // Función auxiliar para obtener valores anidados
+        const getNestedValue = (obj, path) => {
+            return path.split('.').reduce((current, key) => {
+                return current && current[key] !== undefined ? current[key] : '';
+            }, obj);
+        };
+
+        const value = getNestedValue(row, column.key);
+        
+        console.log('renderDataTableCell processing:', { 
+            column: column.render, 
+            columnType: typeof column.render,
+            value, 
+            row 
+        });
+        
+        // Si el render es una función global
+        if (typeof column.render === 'string' && window[column.render]) {
+            console.log('Using global function:', column.render);
+            return window[column.render](value);
+        }
+        
+        // Si el render es una función directa
+        if (typeof column.render === 'function') {
+            console.log('Using direct function, render value:', column.render);
+            return column.render(value);
+        }
+        
+        // Si es un renderizador especial
+        console.log('Using switch case for:', column.render);
+        switch (column.render) {
+            case 'statusBadge':
+                const statusClass = window.getStatusClass ? window.getStatusClass(value) : 'bg-gray-100 text-gray-800';
+                return `<span class="px-2 py-1 rounded-full text-xs font-medium ${statusClass}">${value}</span>`;
+            
+            case 'priorityBadge':
+                const priorityClasses = {
+                    'Alta': 'bg-red-100 text-red-800',
+                    'Media': 'bg-yellow-100 text-yellow-800',
+                    'Baja': 'bg-green-100 text-green-800'
+                };
+                const priorityClass = priorityClasses[value] || 'bg-gray-100 text-gray-800';
+                return `<span class="px-2 py-1 rounded-full text-xs font-medium ${priorityClass}">${value}</span>`;
+            
+            case 'currency':
+                return `$${parseFloat(value).toFixed(2)}`;
+            
+            case 'date':
+                return new Date(value).toLocaleDateString('es-ES');
+            
+            case 'actions':
+                return `
+                    <div class="flex space-x-2">
+                        <button class="p-1 text-blue-600 hover:bg-blue-100 rounded" title="Ver">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </button>
+                        <button class="p-1 text-orange-600 hover:bg-orange-100 rounded" title="Editar">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                        </button>
+                        <button class="p-1 text-red-600 hover:bg-red-100 rounded" title="Eliminar">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            
+            case 'originName':
+                return window.renderOriginName ? window.renderOriginName(value) : value;
+            
+            case 'locationName':
+                return window.renderLocationName ? window.renderLocationName(value) : value;
+            
+            default:
+                return value;
+        }
+    };
 });

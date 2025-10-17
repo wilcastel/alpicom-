@@ -1,5 +1,5 @@
 <!-- Dashboard Section -->
-<div x-show="activeSection === 'page4'" class="space-y-6">
+<div class="space-y-6">
     <header>
         <h1 class="text-2xl font-bold text-gray-800">🎨 Sistema de Renderizado Híbrido</h1>
         <p class="text-gray-600">Personaliza cómo se muestran los datos en las celdas de la tabla</p>
@@ -400,7 +400,7 @@ window.formatARS = (row) => {
         </div>
 
         <!-- Flujo Backend → Frontend -->
-        <div class="bg-gradient-to-r from-green-50 to-blue-50 p-6 rounded-lg">
+        <div class=" from-green-50 to-blue-50 p-6 rounded-lg">
             <h3 class="text-xl font-semibold text-green-800 mb-4">🔄 Flujo Backend → Frontend</h3>
             <div class="grid md:grid-cols-3 gap-6">
                 <div class="text-center">

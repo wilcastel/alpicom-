@@ -1,4 +1,4 @@
-<div x-show="activeSection === 'page3'" class="space-y-6">
+<div class="space-y-6">
     <header>
         <h1 class="text-2xl font-bold text-gray-800">🚀 Consumo de API Externa</h1>
         <p class="text-gray-600">Ejemplo de DataTable consumiendo datos de la API de Rick and Morty</p>
@@ -15,7 +15,7 @@
                 </div>
                 <div class="ml-4">
                     <p class="text-sm font-medium text-gray-600">Total Personajes</p>
-                    <p class="text-2xl font-semibold text-gray-900">{{ count($rickMortyData) }}</p>
+                    <p class="text-2xl font-semibold text-gray-900" id="total-characters">-</p>
                 </div>
             </div>
         </div>
@@ -29,7 +29,7 @@
                 </div>
                 <div class="ml-4">
                     <p class="text-sm font-medium text-gray-600">Vivos</p>
-                    <p class="text-2xl font-semibold text-gray-900">{{ collect($rickMortyData)->where('status', 'Alive')->count() }}</p>
+                    <p class="text-2xl font-semibold text-gray-900" id="alive-characters">-</p>
                 </div>
             </div>
         </div>
@@ -43,7 +43,7 @@
                 </div>
                 <div class="ml-4">
                     <p class="text-sm font-medium text-gray-600">Muertos</p>
-                    <p class="text-2xl font-semibold text-gray-900">{{ collect($rickMortyData)->where('status', 'Dead')->count() }}</p>
+                    <p class="text-2xl font-semibold text-gray-900" id="dead-characters">-</p>
                 </div>
             </div>
         </div>
@@ -57,7 +57,7 @@
                 </div>
                 <div class="ml-4">
                     <p class="text-sm font-medium text-gray-600">Especies</p>
-                    <p class="text-2xl font-semibold text-gray-900">{{ collect($rickMortyData)->pluck('species')->unique()->count() }}</p>
+                    <p class="text-2xl font-semibold text-gray-900" id="species-count">-</p>
                 </div>
             </div>
         </div>
@@ -72,8 +72,8 @@
         
         <div class="p-6">
             <x-data-table
-                :data="$rickMortyData"
-                :columns="$rickMortyColumns"
+                :columns="$columns"
+                api-url="https://rickandmortyapi.com/api/character"
                 theme="success-green"
                 search-placeholder="🔍 Buscar personajes..."
                 empty-message="No se encontraron personajes"
@@ -93,10 +93,10 @@
                 <h3 class="font-semibold text-green-800 mb-3">🔧 Cómo funciona este ejemplo:</h3>
                 <ul class="list-disc list-inside text-green-700 space-y-1">
                     <li><strong>API Externa:</strong> Rick and Morty API (https://rickandmortyapi.com)</li>
-                    <li><strong>HTTP Client:</strong> GuzzleHttp para hacer peticiones</li>
-                    <li><strong>Manejo de Errores:</strong> Fallback a datos de ejemplo</li>
-                    <li><strong>Formateo:</strong> Estados con colores y imágenes</li>
-                    <li><strong>Cache:</strong> Datos se cargan una vez por sesión</li>
+                    <li><strong>Fetch API:</strong> JavaScript nativo para peticiones HTTP</li>
+                    <li><strong>Desacoplado:</strong> No depende del backend Laravel</li>
+                    <li><strong>Reutilizable:</strong> Funciona en cualquier framework</li>
+                    <li><strong>Renderizadores:</strong> Estados con colores y objetos anidados</li>
                 </ul>
             </div>
 
@@ -104,16 +104,17 @@
             <div>
                 <h3 class="font-semibold text-green-800 mb-3">💻 Código de ejemplo:</h3>
                 <div class="bg-gray-900 text-green-400 p-4 rounded-lg text-sm font-mono overflow-x-auto">
-                    <div class="mb-2 text-yellow-400">// En el Controller</div>
-                    <div>$client = new \GuzzleHttp\Client();</div>
-                    <div>$response = $client->get('https://rickandmortyapi.com/api/character');</div>
-                    <div>$data = json_decode($response->getBody(), true);</div>
-                    <div class="mt-2 mb-2 text-yellow-400">// En la Vista</div>
+                    <div class="mb-2 text-yellow-400">// En la Vista (Solo configuración)</div>
                     <div>&lt;x-data-table</div>
-                    <div class="ml-4">:data="$rickMortyData"</div>
-                    <div class="ml-4">:columns="$rickMortyColumns"</div>
+                    <div class="ml-4">:columns="$columns"</div>
+                    <div class="ml-4">api-url="https://rickandmortyapi.com/api/character"</div>
                     <div class="ml-4">theme="success-green"</div>
                     <div>/&gt;</div>
+                    <div class="mt-2 mb-2 text-yellow-400">// El componente automáticamente:</div>
+                    <div>// 1. Hace fetch() a la API</div>
+                    <div>// 2. Procesa el JSON</div>
+                    <div>// 3. Aplica renderizadores</div>
+                    <div>// 4. Maneja errores</div>
                 </div>
             </div>
 
@@ -168,3 +169,33 @@
         </div>
     </div>
 </div>
+
+<script>
+// Actualizar estadísticas cuando se carguen los datos
+document.addEventListener('DOMContentLoaded', function() {
+    // Escuchar cuando el data-table termine de cargar
+    document.addEventListener('data-table-loaded', function(event) {
+        const data = event.detail.data;
+        if (data && data.length > 0) {
+            updateStatistics(data);
+        }
+    });
+});
+
+function updateStatistics(characters) {
+    // Total de personajes
+    document.getElementById('total-characters').textContent = characters.length;
+    
+    // Personajes vivos
+    const alive = characters.filter(char => char.status === 'Alive').length;
+    document.getElementById('alive-characters').textContent = alive;
+    
+    // Personajes muertos
+    const dead = characters.filter(char => char.status === 'Dead').length;
+    document.getElementById('dead-characters').textContent = dead;
+    
+    // Especies únicas
+    const species = [...new Set(characters.map(char => char.species))].length;
+    document.getElementById('species-count').textContent = species;
+}
+</script>
