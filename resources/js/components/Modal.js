@@ -11,6 +11,7 @@ document.addEventListener('alpine:init', () => {
         // Estado
         isOpen: false,
         title: config.title || 'Modal',
+        modalData: null,
 
         // Métodos
         open() {
@@ -41,6 +42,7 @@ document.addEventListener('alpine:init', () => {
             if (data.title) {
                 this.title = data.title;
             }
+            this.modalData = data;
             this.open();
             this.$dispatch('modal-data-loaded', { id: this.id, data });
         }
@@ -48,47 +50,27 @@ document.addEventListener('alpine:init', () => {
 
     // Función global para abrir modales
     window.openModal = function(modalId, data = {}) {
-        console.log('=== ABRIENDO MODAL ===');
-        console.log('ID:', modalId);
-        console.log('Data:', data);
-        
         // Buscar todos los elementos con x-data que contengan modal
         const modalElements = document.querySelectorAll('[x-data*="modal"]');
-        console.log('Elementos modal encontrados:', modalElements.length);
         
         let modalElement = null;
         modalElements.forEach(element => {
             const xData = element.getAttribute('x-data');
             if (xData && xData.includes(`'${modalId}'`)) {
                 modalElement = element;
-                console.log('Modal encontrado por ID:', modalId);
             }
         });
         
         if (modalElement) {
-            console.log('Modal encontrado:', modalElement);
             const modalData = Alpine.$data(modalElement);
             if (modalData) {
-                console.log('Datos del modal:', modalData);
                 modalData.openWith(data);
-                console.log('Modal abierto exitosamente');
-            } else {
-                console.error('No se pudo obtener los datos del modal');
             }
-        } else {
-            console.error(`Modal con ID '${modalId}' no encontrado`);
-            // Listar todos los IDs disponibles para debugging
-            modalElements.forEach((element, index) => {
-                const xData = element.getAttribute('x-data');
-                console.log(`Modal ${index}:`, xData);
-            });
         }
     };
 
     // Función global para cerrar modales
     window.closeModal = function(modalId) {
-        console.log('Cerrando modal con ID:', modalId);
-        
         const modalElements = document.querySelectorAll('[x-data*="modal"]');
         let modalElement = null;
         modalElements.forEach(element => {
@@ -103,8 +85,6 @@ document.addEventListener('alpine:init', () => {
             if (modalData) {
                 modalData.close();
             }
-        } else {
-            console.error(`Modal con ID '${modalId}' no encontrado`);
         }
     };
 });

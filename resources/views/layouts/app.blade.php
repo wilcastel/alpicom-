@@ -42,5 +42,8 @@
             </div>
         </main>
     </div>
+
+    <!-- Modal dinámico -->
+    <x-modal id="dynamic-modal" />
 </body>
 </html>

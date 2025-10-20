@@ -26,6 +26,13 @@ document.addEventListener('alpine:init', () => {
             } finally {
                 this.cargando = false;
             }
+        },
+
+        // Función para abrir modales desde cualquier página
+        openModal(modalId, data = {}) {
+            if (window.openModal) {
+                window.openModal(modalId, data);
+            }
         }
     }));
 });
