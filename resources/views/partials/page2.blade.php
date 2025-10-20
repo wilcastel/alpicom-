@@ -1,5 +1,5 @@
 <!-- Dashboard Section -->
-<div x-show="activeSection === 'page2'" class="space-y-6">
+<div class="space-y-6">
     <header>
         <h1 class="text-2xl font-bold text-gray-800">Datatables con API, Eloquent</h1>
         <p class="text-gray-600">Ejejmpl de DataTable consumiendo datos de eloquent ORM</p>

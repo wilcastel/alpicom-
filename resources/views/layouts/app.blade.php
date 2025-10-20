@@ -8,7 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])    
 </head>
 <body>
-    <div x-data="{ openSidebar: false, activeSection: 'dashboard' }" class="flex flex-col md:flex-row min-h-screen">
+    <div x-data="navegacionAjax()" class="flex flex-col md:flex-row min-h-screen">
         <aside class="bg-white shadow-lg transition-all duration-300 ease-in-out fixed md:static inset-y-0 left-0 z-50 w-20 md:w-64"
                :class="{ 'w-64': openSidebar, 'hidden md:block': !openSidebar }">
             <div class="p-4 flex items-center justify-between border-b">
@@ -31,7 +31,15 @@
                     </svg>
                 </button>
             </div>
-            @yield('content')
+            
+            <!-- Contenido AJAX -->
+            <div id="contenido-ajax" class="min-h-96">
+                <div class="text-center py-16">
+                    <div class="text-6xl mb-4">👆</div>
+                    <h2 class="text-2xl font-semibold text-gray-700 mb-2">Selecciona una página</h2>
+                    <p class="text-gray-600">Haz clic en uno de los enlaces del menú lateral para cargar el contenido</p>
+                </div>
+            </div>
         </main>
     </div>
 </body>

@@ -1,6 +1,9 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
 import './components/data-table.js';
+import './components/ajax.js';
+import './components/navegacion-ajax.js';
+/*import './components/Modal.js';*/
 // Inicializar Alpine.js
 window.Alpine = Alpine;
 Alpine.start();

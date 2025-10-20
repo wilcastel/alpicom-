@@ -1,5 +1,5 @@
 <!-- Dashboard Section -->
-<div x-show="activeSection === 'page1'" class="space-y-6">
+<div class="space-y-6">
     <header>
         <h1 class="text-2xl font-bold text-gray-800">Datatables con Arrays</h1>
         <p class="text-gray-600">Ejemplo usando el componente con datos estáticos de un array PHP</p>
