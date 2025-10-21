@@ -87,5 +87,22 @@ document.addEventListener('alpine:init', () => {
             }
         }
     };
+
+    // Store global para datos de modales
+    Alpine.store('modalData', {
+        user: null,
+        
+        setUser(userData) {
+            this.user = userData;
+        },
+        
+        getUser() {
+            return this.user;
+        },
+        
+        clearUser() {
+            this.user = null;
+        }
+    });
 });
 

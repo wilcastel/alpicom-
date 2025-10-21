@@ -12,6 +12,7 @@ Route::get('/ajax/page2', [HomeController::class, 'page2'])->name('ajax.page2');
 Route::get('/ajax/page3', [HomeController::class, 'page3'])->name('ajax.page3');
 Route::get('/ajax/page4', [HomeController::class, 'page4'])->name('ajax.page4');
 Route::get('/ajax/page5', [HomeController::class, 'page5'])->name('ajax.page5');
+Route::get('/ajax/page6', [HomeController::class, 'page6'])->name('ajax.page6');
 
 // Rutas para productos
 Route::get('/productos', [ProductoController::class, 'index'])->name('productos.index');

@@ -83,7 +83,7 @@ window.DataTableRenderers = {
                     ✏️
                 </button>
                 <button class="px-2 py-1 rounded text-xs bg-rose-500 hover:bg-rose-600 text-white" title="Eliminar"
-                        onclick="window.deleteItem ? window.deleteItem(${id}) : alert('Eliminar ${id}')">
+                        onclick="window.deleteItem ? window.deleteItem(${id}) : alert('Eliminar ' + ${id})">
                     🗑️
                 </button>
             </div>
@@ -104,7 +104,7 @@ window.DataTableRenderers = {
                     ✏️
                 </button>
                 <button class="px-2 py-1 rounded text-xs bg-rose-500 hover:bg-rose-600 text-white" title="Eliminar"
-                        onclick="window.deleteTask ? window.deleteTask(${id}) : alert('Eliminar ${id}')">
+                        onclick="window.deleteTask ? window.deleteTask(${id}) : alert('Eliminar ' + ${id})">
                     🗑️
                 </button>
             </div>

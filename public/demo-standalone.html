@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo Standalone - Componentes AlpiCom</title>
+    
+    <!-- Tailwind CSS desde CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js desde CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Configuración de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#10b981',
+                        'secondary': '#6b7280'
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4">
+                🧪 Demo Standalone - Componentes AlpiCom
+            </h1>
+            <p class="text-lg text-gray-600">Prueba de componentes sin Laravel</p>
+        </header>
+
+        <!-- Navegación -->
+        <nav class="mb-8">
+            <div class="flex flex-wrap gap-2 justify-center">
+                <button @click="activeTab = 'data-table'" 
+                        :class="activeTab === 'data-table' ? 'bg-green-500 text-white' : 'bg-white text-gray-700'"
+                        class="px-4 py-2 rounded-lg border transition">
+                    📊 Data Table
+                </button>
+                <button @click="activeTab = 'modal'" 
+                        :class="activeTab === 'modal' ? 'bg-green-500 text-white' : 'bg-white text-gray-700'"
+                        class="px-4 py-2 rounded-lg border transition">
+                    🪟 Modal
+                </button>
+            </div>
+        </nav>
+
+        <!-- Contenido -->
+        <div x-data="demoApp()">
+            <!-- Data Table Demo -->
+            <div x-show="activeTab === 'data-table'" class="space-y-6">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">📊 Data Table Component</h2>
+                    
+                    <!-- Data Table -->
+                    <div x-data="dataTable({
+                        data: sampleData,
+                        columns: sampleColumns,
+                        theme: 'success-green',
+                        searchPlaceholder: '🔍 Buscar productos...',
+                        emptyMessage: 'No se encontraron productos',
+                        defaultPerPage: 5
+                    })">
+                        <!-- Controles -->
+                        <div class="flex flex-wrap gap-4 mb-4">
+                            <div class="flex-1 min-w-64">
+                                <input 
+                                    x-model="searchTerm"
+                                    @input="filterData()"
+                                    type="text" 
+                                    :placeholder="searchPlaceholder"
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                >
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-sm text-gray-600">Filas por página:</label>
+                                <select x-model="perPage" @change="updatePagination()" 
+                                        class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500">
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Tabla -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gradient-to-r from-green-500 to-green-600 text-white">
+                                    <tr>
+                                        <template x-for="column in columns" :key="column.key">
+                                            <th class="px-4 py-3 text-left font-semibold" :class="column.headerClass || ''">
+                                                <div class="flex items-center gap-2">
+                                                    <span x-text="column.label"></span>
+                                                    <button x-show="column.sortable !== false" 
+                                                            @click="sortBy(column.key)"
+                                                            class="hover:bg-green-600 rounded p-1">
+                                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"></path>
+                                                        </svg>
+                                                    </button>
+                                                </div>
+                                            </th>
+                                        </template>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white">
+                                    <template x-for="row in paginatedData" :key="row.id">
+                                        <tr class="hover:bg-green-50 transition">
+                                            <template x-for="column in columns" :key="column.key">
+                                                <td class="px-4 py-3 text-gray-700" :class="column.cellClass || ''">
+                                                    <!-- Renderizado usando función si existe -->
+                                                    <template x-if="typeof column.render === 'function'">
+                                                        <span x-html="column.render(row, column)"></span>
+                                                    </template>
+                                                    
+                                                    <!-- Renderizado por tipo de columna (strings) -->
+                                                    <template x-if="column.render === 'statusBadge'">
+                                                        <span class="px-2 py-1 rounded-full text-xs font-medium" 
+                                                              :class="{
+                                                                  'bg-green-100 text-green-800': getNestedValue(row, column.key) === 'Alive' || getNestedValue(row, column.key) === 'Activo',
+                                                                  'bg-red-100 text-red-800': getNestedValue(row, column.key) === 'Dead' || getNestedValue(row, column.key) === 'Inactivo',
+                                                                  'bg-yellow-100 text-yellow-800': getNestedValue(row, column.key) === 'Pendiente',
+                                                                  'bg-gray-100 text-gray-800': getNestedValue(row, column.key) === 'unknown'
+                                                              }"
+                                                              x-text="getNestedValue(row, column.key)"></span>
+                                                    </template>
+                                                    
+                                                    <template x-if="column.render === 'priorityBadge'">
+                                                        <span class="px-2 py-1 rounded-full text-xs font-medium" 
+                                                              :class="{
+                                                                  'bg-red-100 text-red-800': getNestedValue(row, column.key) === 'Alta',
+                                                                  'bg-yellow-100 text-yellow-800': getNestedValue(row, column.key) === 'Media',
+                                                                  'bg-green-100 text-green-800': getNestedValue(row, column.key) === 'Baja'
+                                                              }"
+                                                              x-text="getNestedValue(row, column.key)"></span>
+                                                    </template>
+                                                    
+                                                    <template x-if="column.render === 'currency'">
+                                                        <span class="text-green-600 font-semibold" 
+                                                              x-text="'$' + parseFloat(getNestedValue(row, column.key)).toFixed(2)"></span>
+                                                    </template>
+                                                    
+                                                    <template x-if="column.render === 'date'">
+                                                        <span x-text="new Date(getNestedValue(row, column.key)).toLocaleDateString('es-ES')"></span>
+                                                    </template>
+                                                    
+                                                    <template x-if="column.render === 'actions'">
+                                                        <div class="flex space-x-2">
+                                                            <button class="p-1 text-blue-600 hover:bg-blue-100 rounded" title="Ver">
+                                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                                </svg>
+                                                            </button>
+                                                            <button class="p-1 text-orange-600 hover:bg-orange-100 rounded" title="Editar">
+                                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                                                </svg>
+                                                            </button>
+                                                            <button class="p-1 text-red-600 hover:bg-red-100 rounded" title="Eliminar">
+                                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                                </svg>
+                                                            </button>
+                                                        </div>
+                                                    </template>
+                                                    
+                                                    <!-- Renderizado por defecto -->
+                                                    <template x-if="!column.render">
+                                                        <span x-text="getNestedValue(row, column.key)"></span>
+                                                    </template>
+                                                </td>
+                                            </template>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Paginación -->
+                        <div class="flex items-center justify-between mt-4">
+                            <div class="text-sm text-gray-600">
+                                Mostrando <span x-text="((currentPage - 1) * perPage) + 1"></span> a 
+                                <span x-text="Math.min(currentPage * perPage, filteredData.length)"></span> de 
+                                <span x-text="filteredData.length"></span> resultados
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button @click="previousPage()" :disabled="currentPage === 1"
+                                        class="px-3 py-1 border border-gray-300 rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50">
+                                    Anterior
+                                </button>
+                                <span class="px-3 py-1 bg-green-500 text-white rounded">
+                                    <span x-text="currentPage"></span> de <span x-text="totalPages"></span>
+                                </span>
+                                <button @click="nextPage()" :disabled="currentPage === totalPages"
+                                        class="px-3 py-1 border border-gray-300 rounded disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-50">
+                                    Siguiente
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Demo -->
+            <div x-show="activeTab === 'modal'" class="space-y-6">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">🪟 Modal Component</h2>
+                    
+                    <!-- Botones de prueba -->
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                        <button @click="openModal('demo-modal', {type: 'info', title: 'Información', message: 'Este es un modal informativo.'})"
+                                class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition">
+                            ℹ️ Modal Info
+                        </button>
+                        <button @click="openModal('demo-modal', {type: 'success', title: 'Éxito', message: 'Operación completada correctamente.'})"
+                                class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg transition">
+                            ✅ Modal Éxito
+                        </button>
+                        <button @click="openModal('demo-modal', {type: 'warning', title: 'Advertencia', message: 'Esta acción no se puede deshacer.'})"
+                                class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg transition">
+                            ⚠️ Modal Advertencia
+                        </button>
+                        <button @click="openModal('demo-modal', {type: 'error', title: 'Error', message: 'Ha ocurrido un error inesperado.'})"
+                                class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition">
+                            ❌ Modal Error
+                        </button>
+                        <button @click="openModal('demo-modal', {type: 'confirm', title: 'Confirmar', message: '¿Estás seguro de continuar?'})"
+                                class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition">
+                            ❓ Modal Confirmación
+                        </button>
+                        <button @click="openModal('demo-modal', {type: 'custom', title: 'Personalizado', message: '<div class=\"space-y-4\"><p>Este modal contiene <strong>HTML personalizado</strong>.</p><div class=\"bg-blue-50 p-4 rounded-lg\"><h4 class=\"font-semibold text-blue-800\">Características:</h4><ul class=\"list-disc list-inside text-blue-700 mt-2\"><li>Contenido HTML</li><li>Estilos personalizados</li><li>Interactividad completa</li></ul></div></div>'})"
+                                class="bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg transition">
+                            🎨 Modal Personalizado
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Component -->
+    <div x-data="modal({id: 'demo-modal'})" 
+         x-show="isOpen"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         @keydown.escape.window="close()"
+         class="fixed inset-0 z-50 overflow-y-auto"
+         style="display: none;">
+        
+        <!-- Backdrop -->
+        <div x-show="isOpen"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             @click="close()"
+             class="fixed inset-0 bg-gray-500 bg-opacity-75"></div>
+
+        <!-- Modal Container -->
+        <div class="flex min-h-full items-center justify-center p-4">
+            <div x-show="isOpen"
+                 x-transition:enter="transition ease-out duration-300"
+                 x-transition:enter-start="opacity-0 transform scale-95"
+                 x-transition:enter-end="opacity-100 transform scale-100"
+                 x-transition:leave="transition ease-in duration-200"
+                 x-transition:leave-start="opacity-100 transform scale-100"
+                 x-transition:leave-end="opacity-0 transform scale-95"
+                 class="relative w-full max-w-lg transform overflow-hidden rounded-lg bg-white shadow-xl">
+                
+                <!-- Header -->
+                <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+                    <h3 class="text-lg font-semibold text-gray-900" x-text="title">Modal</h3>
+                    <button @click="close()"
+                            class="text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-full p-1">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Body -->
+                <div class="px-6 py-4">
+                    <!-- Contenido dinámico basado en el tipo -->
+                    <template x-if="modalData && modalData.type">
+                        <div>
+                            <!-- Modal de información -->
+                            <template x-if="modalData.type === 'info'">
+                                <div class="flex items-start space-x-3">
+                                    <div class="flex-shrink-0">
+                                        <svg class="h-6 w-6 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-gray-700" x-html="modalData.message"></p>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Modal de éxito -->
+                            <template x-if="modalData.type === 'success'">
+                                <div class="flex items-start space-x-3">
+                                    <div class="flex-shrink-0">
+                                        <svg class="h-6 w-6 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-gray-700" x-html="modalData.message"></p>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Modal de advertencia -->
+                            <template x-if="modalData.type === 'warning'">
+                                <div class="flex items-start space-x-3">
+                                    <div class="flex-shrink-0">
+                                        <svg class="h-6 w-6 text-yellow-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 18.5c-.77.833.192 2.5 1.732 2.5z" />
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-gray-700" x-html="modalData.message"></p>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Modal de error -->
+                            <template x-if="modalData.type === 'error'">
+                                <div class="flex items-start space-x-3">
+                                    <div class="flex-shrink-0">
+                                        <svg class="h-6 w-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-gray-700" x-html="modalData.message"></p>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Modal de confirmación -->
+                            <template x-if="modalData.type === 'confirm'">
+                                <div class="flex items-start space-x-3">
+                                    <div class="flex-shrink-0">
+                                        <svg class="h-6 w-6 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-gray-700" x-html="modalData.message"></p>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Modal personalizado -->
+                            <template x-if="modalData.type === 'custom'">
+                                <div x-html="modalData.message"></div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Footer -->
+                <div class="flex items-center justify-end gap-3 border-t border-gray-200 px-6 py-4">
+                    <button @click="close()"
+                            class="px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition">
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript de los componentes -->
+    <script>
+        // Datos de ejemplo para la tabla
+        const sampleData = [
+            { id: 1, name: 'Laptop Gaming', price: 1299.99, status: 'Activo', priority: 'Alta', date: '2025-01-15' },
+            { id: 2, name: 'Mouse Inalámbrico', price: 29.99, status: 'Activo', priority: 'Baja', date: '2025-01-14' },
+            { id: 3, name: 'Teclado Mecánico', price: 89.99, status: 'Pendiente', priority: 'Media', date: '2025-01-13' },
+            { id: 4, name: 'Monitor 4K', price: 399.99, status: 'Inactivo', priority: 'Alta', date: '2025-01-12' },
+            { id: 5, name: 'Auriculares', price: 149.99, status: 'Activo', priority: 'Media', date: '2025-01-11' },
+            { id: 6, name: 'Webcam HD', price: 79.99, status: 'Activo', priority: 'Baja', date: '2025-01-10' },
+            { id: 7, name: 'Micrófono USB', price: 59.99, status: 'Pendiente', priority: 'Media', date: '2025-01-09' },
+            { id: 8, name: 'Tablet Gráfica', price: 199.99, status: 'Activo', priority: 'Alta', date: '2025-01-08' }
+        ];
+
+        const sampleColumns = [
+            { key: 'id', label: 'ID', headerClass: 'w-16', cellClass: 'text-center font-mono text-sm' },
+            { key: 'name', label: 'Producto', headerClass: 'w-48', cellClass: 'font-medium' },
+            { key: 'price', label: 'Precio', headerClass: 'w-32', cellClass: 'text-center', render: 'currency' },
+            { key: 'status', label: 'Estado', headerClass: 'w-24', cellClass: 'text-center', render: 'statusBadge' },
+            { key: 'priority', label: 'Prioridad', headerClass: 'w-24', cellClass: 'text-center', render: 'priorityBadge' },
+            { key: 'date', label: 'Fecha', headerClass: 'w-32', cellClass: 'text-center', render: 'date' },
+            { key: 'actions', label: 'Acciones', headerClass: 'w-32', cellClass: 'text-center', render: 'actions' }
+        ];
+
+        // Componente principal de la demo
+        function demoApp() {
+            return {
+                activeTab: 'data-table'
+            }
+        }
+
+        // Componente Data Table
+        function dataTable(config = {}) {
+            return {
+                // Configuración
+                data: config.data || [],
+                columns: config.columns || [],
+                theme: config.theme || 'default',
+                searchPlaceholder: config.searchPlaceholder || 'Buscar...',
+                emptyMessage: config.emptyMessage || 'No hay datos',
+                defaultPerPage: config.defaultPerPage || 10,
+
+                // Estado
+                searchTerm: '',
+                filteredData: [],
+                currentPage: 1,
+                perPage: this.defaultPerPage,
+                sortColumn: null,
+                sortDirection: 'asc',
+
+                // Computed
+                get totalPages() {
+                    return Math.ceil(this.filteredData.length / this.perPage);
+                },
+
+                get paginatedData() {
+                    const start = (this.currentPage - 1) * this.perPage;
+                    const end = start + this.perPage;
+                    return this.filteredData.slice(start, end);
+                },
+
+                // Métodos
+                init() {
+                    this.filteredData = [...this.data];
+                },
+
+                filterData() {
+                    if (!this.searchTerm) {
+                        this.filteredData = [...this.data];
+                    } else {
+                        this.filteredData = this.data.filter(row => {
+                            return this.columns.some(column => {
+                                const value = this.getNestedValue(row, column.key);
+                                return String(value).toLowerCase().includes(this.searchTerm.toLowerCase());
+                            });
+                        });
+                    }
+                    this.currentPage = 1;
+                },
+
+                sortBy(columnKey) {
+                    if (this.sortColumn === columnKey) {
+                        this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        this.sortColumn = columnKey;
+                        this.sortDirection = 'asc';
+                    }
+
+                    this.filteredData.sort((a, b) => {
+                        const aVal = this.getNestedValue(a, columnKey);
+                        const bVal = this.getNestedValue(b, columnKey);
+                        
+                        if (aVal < bVal) return this.sortDirection === 'asc' ? -1 : 1;
+                        if (aVal > bVal) return this.sortDirection === 'asc' ? 1 : -1;
+                        return 0;
+                    });
+                },
+
+                updatePagination() {
+                    this.currentPage = 1;
+                },
+
+                previousPage() {
+                    if (this.currentPage > 1) {
+                        this.currentPage--;
+                    }
+                },
+
+                nextPage() {
+                    if (this.currentPage < this.totalPages) {
+                        this.currentPage++;
+                    }
+                },
+
+                getNestedValue(obj, path) {
+                    return path.split('.').reduce((current, key) => current?.[key], obj) ?? '';
+                }
+            }
+        }
+
+        // Componente Modal
+        function modal(config = {}) {
+            return {
+                // Configuración
+                id: config.id || 'modal',
+                closable: config.closable !== false,
+                backdrop: config.backdrop !== false,
+                persistent: config.persistent || false,
+                closeOnEscape: config.closeOnEscape !== false,
+
+                // Estado
+                isOpen: false,
+                title: config.title || 'Modal',
+                modalData: null,
+
+                // Métodos
+                open() {
+                    this.isOpen = true;
+                    document.body.style.overflow = 'hidden';
+                },
+
+                close() {
+                    if (!this.closable) return;
+                    
+                    this.isOpen = false;
+                    document.body.style.overflow = '';
+                },
+
+                toggle() {
+                    this.isOpen ? this.close() : this.open();
+                },
+
+                setTitle(newTitle) {
+                    this.title = newTitle;
+                },
+
+                openWith(data = {}) {
+                    if (data.title) {
+                        this.title = data.title;
+                    }
+                    this.modalData = data;
+                    this.open();
+                }
+            }
+        }
+
+        // Función global para abrir modales
+        window.openModal = function(modalId, data = {}) {
+            const modalElements = document.querySelectorAll('[x-data*="modal"]');
+            let modalElement = null;
+            
+            modalElements.forEach(element => {
+                const xData = element.getAttribute('x-data');
+                if (xData && xData.includes(`'${modalId}'`)) {
+                    modalElement = element;
+                }
+            });
+            
+            if (modalElement) {
+                const modalData = Alpine.$data(modalElement);
+                if (modalData) {
+                    modalData.openWith(data);
+                }
+            }
+        };
+
+        // Función global para cerrar modales
+        window.closeModal = function(modalId) {
+            const modalElements = document.querySelectorAll('[x-data*="modal"]');
+            let modalElement = null;
+            
+            modalElements.forEach(element => {
+                const xData = element.getAttribute('x-data');
+                if (xData && xData.includes(`'${modalId}'`)) {
+                    modalElement = element;
+                }
+            });
+            
+            if (modalElement) {
+                const modalData = Alpine.$data(modalElement);
+                if (modalData) {
+                    modalData.close();
+                }
+            }
+        };
+    </script>
+</body>
+</html>

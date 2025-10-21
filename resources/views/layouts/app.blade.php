@@ -45,5 +45,30 @@
 
     <!-- Modal dinámico -->
     <x-modal id="dynamic-modal" />
+
+    <!-- Event Listeners Globales para Modales -->
+    <script>
+        // Event listeners globales para los modales de la página 6
+        document.addEventListener('show-user-details', function(event) {
+            console.log('🎯 Evento show-user-details recibido:', event.detail);
+            const user = event.detail.row;
+            Alpine.store('modalData').setUser(user);
+            window.openModal('view-user-modal');
+        });
+
+        document.addEventListener('edit-user', function(event) {
+            console.log('🎯 Evento edit-user recibido:', event.detail);
+            const user = event.detail.row;
+            Alpine.store('modalData').setUser(user);
+            window.openModal('edit-user-modal');
+        });
+
+        document.addEventListener('delete-user', function(event) {
+            console.log('🎯 Evento delete-user recibido:', event.detail);
+            const user = event.detail.row;
+            Alpine.store('modalData').setUser(user);
+            window.openModal('delete-user-modal');
+        });
+    </script>
 </body>
 </html>
