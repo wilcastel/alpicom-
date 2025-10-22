@@ -263,7 +263,7 @@
     </div>
 
     <!-- Resumen de Conceptos Clave -->
-    <div class="mb-8 bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-6">
+    <div class="mb-8 bg-linear-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg p-6">
         <h3 class="text-lg font-semibold text-gray-800 mb-4">🎯 Conceptos Clave</h3>
         
         <div class="grid md:grid-cols-2 gap-6">

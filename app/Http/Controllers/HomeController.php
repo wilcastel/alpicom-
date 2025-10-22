@@ -53,8 +53,19 @@ class HomeController extends Controller
     }
 
     // Métodos AJAX para cargar páginas individuales
-    public function page1()
+    public function page1(Request $request)
     {
+        // Solo mostrar respuesta AJAX si tiene parámetros específicos de AJAX avanzado
+        if ($request->hasAny(['usuario_id', 'filtro', 'tema'])) {
+            $resultado = [
+                'metodo' => 'GET',
+                'datos_recibidos' => $request->all(),
+                'timestamp' => now()->format('Y-m-d H:i:s'),
+                'csrf_token' => $request->has('_token') ? 'Token CSRF válido' : 'Sin token CSRF',
+                'mensaje' => 'Parámetros GET procesados correctamente'
+            ];
+            return view('partials.ajax-response', compact('resultado'));
+        }
         // Datos de ejemplo para la tabla
         $data = [
             [
@@ -446,5 +457,64 @@ class HomeController extends Controller
     public function page6()
     {
         return view('partials.page6');
+    }
+
+    public function page7()
+    {
+        return view('partials.page7');
+    }
+
+    // Métodos POST para AJAX avanzado
+    public function page1Post(Request $request)
+    {
+        // Obtener todos los datos enviados
+        $datos = $request->all();
+        
+        // Simular procesamiento
+        $resultado = [
+            'metodo' => 'POST',
+            'datos_recibidos' => $datos,
+            'timestamp' => now()->format('Y-m-d H:i:s'),
+            'csrf_token' => $request->has('_token') ? 'Token CSRF válido' : 'Sin token CSRF',
+            'mensaje' => 'Datos procesados correctamente via POST'
+        ];
+
+        return view('partials.ajax-response', compact('resultado'));
+    }
+
+    public function page2Post(Request $request)
+    {
+        return $this->page1Post($request);
+    }
+
+    public function page3Post(Request $request)
+    {
+        return $this->page1Post($request);
+    }
+
+    public function page4Post(Request $request)
+    {
+        return $this->page1Post($request);
+    }
+
+    public function page5Post(Request $request)
+    {
+        return $this->page1Post($request);
+    }
+
+    public function page6Post(Request $request)
+    {
+        return $this->page1Post($request);
+    }
+
+    public function page7Post(Request $request)
+    {
+        return $this->page1Post($request);
+    }
+
+    // Página completa de AJAX Avanzado (independiente)
+    public function ajaxAvanzado()
+    {
+        return view('ajax-avanzado');
     }
 }
