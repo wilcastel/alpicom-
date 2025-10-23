@@ -1,6 +1,6 @@
 <div class="space-y-6">
     <!-- Header de respuesta -->
-    <div class="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg p-6">
+    <div class="bg-linear-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg p-6">
         <div class="flex items-center space-x-3 mb-4">
             <div class="text-4xl">✅</div>
             <div>

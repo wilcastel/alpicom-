@@ -18,7 +18,7 @@ Route::get('/ajax/page5', [HomeController::class, 'page5'])->name('ajax.page5');
 Route::get('/ajax/page6', [HomeController::class, 'page6'])->name('ajax.page6');
 Route::get('/ajax/page7', [HomeController::class, 'page7'])->name('ajax.page7');
 Route::get('/ajax/page8', [HomeController::class, 'page8'])->name('ajax.page8');
-
+Route::get('/ajax/page9', [HomeController::class, 'page9'])->name('ajax.page9');
 // Rutas POST para AJAX avanzado
 Route::post('/ajax/page1', [HomeController::class, 'page1Post'])->name('ajax.page1.post');
 Route::post('/ajax/page2', [HomeController::class, 'page2Post'])->name('ajax.page2.post');
