@@ -17,6 +17,7 @@ Route::get('/ajax/page4', [HomeController::class, 'page4'])->name('ajax.page4');
 Route::get('/ajax/page5', [HomeController::class, 'page5'])->name('ajax.page5');
 Route::get('/ajax/page6', [HomeController::class, 'page6'])->name('ajax.page6');
 Route::get('/ajax/page7', [HomeController::class, 'page7'])->name('ajax.page7');
+Route::get('/ajax/page8', [HomeController::class, 'page8'])->name('ajax.page8');
 
 // Rutas POST para AJAX avanzado
 Route::post('/ajax/page1', [HomeController::class, 'page1Post'])->name('ajax.page1.post');
@@ -26,6 +27,13 @@ Route::post('/ajax/page4', [HomeController::class, 'page4Post'])->name('ajax.pag
 Route::post('/ajax/page5', [HomeController::class, 'page5Post'])->name('ajax.page5.post');
 Route::post('/ajax/page6', [HomeController::class, 'page6Post'])->name('ajax.page6.post');
 Route::post('/ajax/page7', [HomeController::class, 'page7Post'])->name('ajax.page7.post');
+Route::post('/ajax/page8', [HomeController::class, 'page8Post'])->name('ajax.page8.post');
+
+// Rutas para formularios AJAX anidados (dentro de página 8)
+Route::get('/ajax/formulario-get', [HomeController::class, 'formularioGet'])->name('ajax.formulario.get');
+Route::post('/ajax/formulario-post', [HomeController::class, 'formularioPost'])->name('ajax.formulario.post');
+Route::post('/ajax/formulario-interactivo', [HomeController::class, 'formularioInteractivo'])->name('ajax.formulario.interactivo');
+
 // Rutas para productos
 Route::get('/productos', [ProductoController::class, 'index'])->name('productos.index');
 Route::get('/api/productos', [ProductoController::class, 'api'])->name('productos.api');

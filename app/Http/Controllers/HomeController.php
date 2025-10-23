@@ -517,4 +517,61 @@ class HomeController extends Controller
     {
         return view('ajax-avanzado');
     }
+
+    // Página 8 - Formularios AJAX dentro de navegación AJAX
+    public function page8()
+    {
+        return view('partials.page8');
+    }
+
+    public function page8Post(Request $request)
+    {
+        $datos = $request->all();
+        $resultado = [
+            'metodo' => 'POST',
+            'datos_recibidos' => $datos,
+            'timestamp' => now()->format('Y-m-d H:i:s'),
+            'csrf_token' => $request->has('_token') ? 'Token CSRF válido' : 'Sin token CSRF',
+            'mensaje' => 'Datos procesados correctamente via POST desde página 8'
+        ];
+        return view('partials.ajax-response', compact('resultado'));
+    }
+
+    // Métodos para formularios AJAX anidados
+    public function formularioGet(Request $request)
+    {
+        $resultado = [
+            'metodo' => 'GET',
+            'datos_recibidos' => $request->all(),
+            'timestamp' => now()->format('Y-m-d H:i:s'),
+            'mensaje' => 'Formulario GET procesado correctamente'
+        ];
+        return view('partials.ajax-response', compact('resultado'));
+    }
+
+    public function formularioPost(Request $request)
+    {
+        $datos = $request->all();
+        $resultado = [
+            'metodo' => 'POST',
+            'datos_recibidos' => $datos,
+            'timestamp' => now()->format('Y-m-d H:i:s'),
+            'csrf_token' => $request->has('_token') ? 'Token CSRF válido' : 'Sin token CSRF',
+            'mensaje' => 'Formulario POST procesado correctamente'
+        ];
+        return view('partials.ajax-response', compact('resultado'));
+    }
+
+    public function formularioInteractivo(Request $request)
+    {
+        $datos = $request->all();
+        $resultado = [
+            'metodo' => 'POST',
+            'datos_recibidos' => $datos,
+            'timestamp' => now()->format('Y-m-d H:i:s'),
+            'csrf_token' => $request->has('_token') ? 'Token CSRF válido' : 'Sin token CSRF',
+            'mensaje' => 'Formulario interactivo procesado correctamente'
+        ];
+        return view('partials.ajax-response', compact('resultado'));
+    }
 }
